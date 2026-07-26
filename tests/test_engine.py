@@ -1,6 +1,14 @@
-from src.engine import process_command, run_game
+from src.engine import INTRO_TEXT, process_command, run_game
 from src.models import Clue, Item, Room
 from src.state import GameState
+
+
+def test_intro_text_mentions_key_facts():
+    assert "Conde Henri de La Tour" in INTRO_TEXT
+    assert "amanhecer" in INTRO_TEXT
+    assert "ir [direção]" in INTRO_TEXT
+    assert "acusar [suspeito]" in INTRO_TEXT
+    assert "sair" in INTRO_TEXT
 
 
 def make_input(commands: list[str]):
@@ -185,6 +193,16 @@ def test_unknown_command_returns_message():
     assert "não reconhecido" in result.message.lower()
 
 
+def test_run_game_shows_intro_text_before_room_description():
+    state = GameState(current_room_id="foyer")
+    rooms = make_rooms()
+    outputs: list[str] = []
+
+    run_game(state, rooms, input_fn=make_input(["sair"]), output_fn=outputs.append)
+
+    assert outputs[0] == INTRO_TEXT
+
+
 def test_run_game_prints_starting_room_description_before_reading_input():
     state = GameState(current_room_id="foyer")
     rooms = make_rooms()
@@ -192,9 +210,9 @@ def test_run_game_prints_starting_room_description_before_reading_input():
 
     run_game(state, rooms, input_fn=make_input(["sair"]), output_fn=outputs.append)
 
-    assert "Foyer" in outputs[0]
-    assert rooms["foyer"].description in outputs[0]
-    assert "Vela" in outputs[0]
+    assert "Foyer" in outputs[1]
+    assert rooms["foyer"].description in outputs[1]
+    assert "Vela" in outputs[1]
 
 
 def test_run_game_marks_starting_room_as_visited_without_draining_sanity():
@@ -269,7 +287,40 @@ def test_run_game_uses_narrate_fn_to_rewrite_output_messages():
         narrate_fn=fake_narrate,
     )
 
-    assert all(message.startswith("[NARRADO]") for message in outputs)
+    assert outputs[0] == INTRO_TEXT
+    assert all(message.startswith("[NARRADO]") for message in outputs[1:])
+
+
+def test_run_game_prompt_includes_time_sanity_energy_and_room_name():
+    state = GameState(current_room_id="foyer")
+    rooms = make_rooms()
+    prompts: list[str] = []
+
+    def capturing_input(prompt: str = "") -> str:
+        prompts.append(prompt)
+        return "sair"
+
+    run_game(state, rooms, input_fn=capturing_input, output_fn=lambda _msg: None)
+
+    assert "480" in prompts[0]
+    assert "100" in prompts[0]
+    assert "Foyer" in prompts[0]
+
+
+def test_run_game_prompt_updates_across_turns_as_state_changes():
+    state = GameState(current_room_id="foyer")
+    rooms = make_rooms()
+    prompts: list[str] = []
+
+    def capturing_input(prompt: str = "") -> str:
+        prompts.append(prompt)
+        return "ir norte" if len(prompts) == 1 else "sair"
+
+    run_game(state, rooms, input_fn=capturing_input, output_fn=lambda _msg: None)
+
+    assert "Foyer" in prompts[0]
+    assert "Camarim" in prompts[1]
+    assert "470" in prompts[1]
 
 
 def test_pegar_moves_item_to_inventory_and_consumes_time():

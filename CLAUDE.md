@@ -7,6 +7,8 @@ Estes arquivos não são carregados automaticamente como este — leia-os no in�
 - `ROADMAP_TUTORIAL.md`: roteiro de passos do tutorial. Antes de começar a trabalhar, identifique o próximo item não marcado (`[ ]`). Ao concluir um passo (código pronto e testes passando), marque-o com `[x]` nesse arquivo.
 - `SPECS_FASE1.md`: especificação técnica dos modelos de dados e comandos da Fase 1 (motor determinístico, concluída). Siga rigorosamente.
 - `SPECS_FASE2.md`: especificação técnica da Fase 2 (IA e sistema de pistas, Passo 7 em diante). Contém o princípio de arquitetura de que a IA nunca decide o estado do jogo diretamente.
+- `SPECS_FASE2B.md`: especificação técnica da Fase 2B (melhorias de jogabilidade e performance, Passo 12 em diante), fruto do feedback do primeiro playtest completo.
+- `ENREDO.md`: referência narrativa completa do jogo (sinopse, suspeitos, pistas), com uma seção "Status de Implementação" indicando o que já está ativo no código vs. reservado para uma possível Fase 3.
 
 ## Princípios de Trabalho (STRICT)
 1. **Desenvolvimento Incremental:** NUNCA gere o projeto inteiro de uma vez. Desenvolva estritamente uma classe, função ou módulo por vez, seguindo a ordem do `ROADMAP_TUTORIAL.md`.

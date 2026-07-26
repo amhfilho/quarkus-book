@@ -13,6 +13,26 @@ class CommandResult:
 
 DEFAULT_ACCUSATION_THRESHOLD = 10
 
+INTRO_TEXT = (
+    "O Eclipse de Prata\n"
+    "\n"
+    "Paris, outono de 1899. Você é um investigador particular, chamado às pressas "
+    "à Ópera Garnier após a morte do Conde Henri de La Tour — encontrado sem "
+    "ferimentos visíveis, mas com os olhos cristalizados como vidro.\n"
+    "\n"
+    "As portas do teatro serão reabertas ao amanhecer. Você tem até lá para reunir "
+    "provas e apontar um culpado.\n"
+    "\n"
+    "Comandos disponíveis:\n"
+    "  ir [direção]       - move para outra sala (ex: ir norte)\n"
+    "  examinar [item]    - observa a sala atual ou um item específico\n"
+    "  pegar [item]       - guarda um item no seu bolso\n"
+    "  inventario         - lista o que você carrega\n"
+    "  status             - mostra tempo restante, sanidade e energia\n"
+    "  acusar [suspeito]  - encerra o caso apontando um culpado\n"
+    "  sair               - encerra o jogo"
+)
+
 
 def _describe_room(room: Room) -> str:
     if not room.items:
@@ -20,6 +40,14 @@ def _describe_room(room: Room) -> str:
 
     item_names = ", ".join(item.name for item in room.items)
     return f"{room.description}\nVocê percebe os seguintes itens: {item_names}."
+
+
+def _build_prompt(state: GameState, rooms: dict[str, Room]) -> str:
+    room_name = rooms[state.current_room_id].name
+    return (
+        f"[Tempo: {state.time_left_minutes} min | Sanidade: {state.sanity} | "
+        f"Energia: {state.energy} | {room_name}] > "
+    )
 
 
 def process_command(
@@ -159,13 +187,15 @@ def run_game(
     def present(result: CommandResult) -> str:
         return narrate_fn(result) if narrate_fn else result.message
 
+    output_fn(INTRO_TEXT)
+
     state.visited_rooms.add(state.current_room_id)
     starting_room = rooms[state.current_room_id]
     intro = CommandResult(message=f"{starting_room.name}\n{_describe_room(starting_room)}")
     output_fn(present(intro))
 
     while state.time_left_minutes > 0:
-        raw_input = input_fn("> ")
+        raw_input = input_fn(_build_prompt(state, rooms))
         command = interpret_fn(raw_input) if interpret_fn else raw_input
         result = process_command(command, state, rooms, accusation_threshold)
         output_fn(present(result))

@@ -7,7 +7,9 @@
       "Bash(.venv/bin/pytest -v)",
       "Bash(.venv/bin/pytest -q)",
       "Bash(.venv/bin/python main.py)",
-      "Bash(.venv/bin/pytest tests/test_narrator.py -v)"
+      "Bash(.venv/bin/pytest tests/test_narrator.py -v)",
+      "Bash(unset ANTHROPIC_API_KEY)",
+      "Bash(.venv/bin/pytest tests/test_engine.py -v -k \"prompt\")"
     ]
   }
 }

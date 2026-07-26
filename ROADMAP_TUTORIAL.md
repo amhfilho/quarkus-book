@@ -60,3 +60,28 @@ Ver `SPECS_FASE2.md` para os detalhes técnicos e o princípio de arquitetura
 - [x] **Passo 11: Integração Final no `main.py`**
   - Unificar o pipeline: NLU → engine determinístico → narrador.
   - Garantir que o jogo continue jogável sem `ANTHROPIC_API_KEY` configurada (modo Fase 1 puro).
+
+---
+
+## Fase 2B — Melhorias de Jogabilidade e Performance
+Ver `SPECS_FASE2B.md` para os detalhes. Foco: clareza da narrativa gerada
+por IA, visibilidade do estado do jogo e latência — feedback do primeiro
+playtest completo, antes de expandir o mundo (Fase 3).
+
+- [x] **Passo 12: Texto de Abertura**
+  - Adicionar um texto de abertura fixo (sem IA) no início de `run_game`, cobrindo contexto do jogador, gancho da investigação, prazo e comandos disponíveis.
+
+- [x] **Passo 13: Barra de Status Fixa no Prompt**
+  - Incluir tempo restante, sanidade, energia e sala atual no prompt de entrada (`input_fn`), recalculado a cada iteração do loop.
+
+- [ ] **Passo 14: Primeira Visita vs. Retorno**
+  - Usar `GameState.visited_rooms` para diferenciar a mensagem de `ir`: descrição completa na primeira visita, mensagem curta ("Você retorna a X.") em revisitas.
+  - `examinar` sem alvo continua sempre mostrando a descrição completa.
+
+- [ ] **Passo 15: Objetividade e Desambiguação do Narrador**
+  - Ajustar o prompt de sistema de `narrate` para respostas mais curtas/diretas e incluir "fatos confirmados" explícitos (posse de itens, status de eventos passados) para eliminar ambiguidades observadas no playtest.
+
+- [ ] **Passo 16: Cache de Narrações e Redução de Latência**
+  - Cache em memória por `(verbo, alvo, room_id)`, invalidado só por mudança de estado real (sem expiração por tempo/sanidade nesta rodada).
+  - Pular a IA em comandos utilitários (`status`, `inventario`).
+  - Considerar modelo mais rápido (`claude-haiku-4-5`) para `narrate`.
