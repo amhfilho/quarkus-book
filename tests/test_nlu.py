@@ -50,6 +50,15 @@ def test_interpret_accepts_command_with_valid_verb_even_if_argument_is_unverifie
     assert result == "ir sul"
 
 
+def test_interpret_accepts_ajuda_as_a_valid_verb():
+    def fake_ask(system_prompt: str, user_message: str) -> str:
+        return "ajuda"
+
+    result = interpret("como eu jogo isso?", make_context(), ask_fn=fake_ask)
+
+    assert result == "ajuda"
+
+
 def test_interpret_system_prompt_includes_context_information():
     captured = {}
 

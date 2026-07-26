@@ -3,7 +3,7 @@ from typing import Callable
 
 from src.ai_client import ask_claude
 
-VALID_VERBS = ["ir", "examinar", "pegar", "inventario", "status", "acusar", "sair"]
+VALID_VERBS = ["ir", "examinar", "pegar", "inventario", "status", "ajuda", "acusar", "sair"]
 
 
 @dataclass

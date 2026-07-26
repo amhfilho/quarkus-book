@@ -1,4 +1,4 @@
-from src.engine import INTRO_TEXT, process_command, run_game
+from src.engine import COMMANDS_HELP_TEXT, INTRO_TEXT, process_command, run_game
 from src.models import Clue, Item, Room
 from src.state import GameState
 
@@ -9,6 +9,10 @@ def test_intro_text_mentions_key_facts():
     assert "ir [direção]" in INTRO_TEXT
     assert "acusar [suspeito]" in INTRO_TEXT
     assert "sair" in INTRO_TEXT
+
+
+def test_intro_text_includes_commands_help_text():
+    assert COMMANDS_HELP_TEXT in INTRO_TEXT
 
 
 def make_input(commands: list[str]):
@@ -175,6 +179,25 @@ def test_status_reports_time_sanity_energy():
     assert "100" in result.message
 
 
+def test_ajuda_returns_commands_help_text():
+    state = GameState(current_room_id="foyer")
+    rooms = make_rooms()
+
+    result = process_command("ajuda", state, rooms)
+
+    assert result.message == COMMANDS_HELP_TEXT
+    assert result.should_quit is False
+
+
+def test_ajuda_does_not_consume_time():
+    state = GameState(current_room_id="foyer")
+    rooms = make_rooms()
+
+    process_command("ajuda", state, rooms)
+
+    assert state.time_left_minutes == 480
+
+
 def test_sair_sets_should_quit_true():
     state = GameState(current_room_id="foyer")
     rooms = make_rooms()
@@ -200,7 +223,22 @@ def test_run_game_shows_intro_text_before_room_description():
 
     run_game(state, rooms, input_fn=make_input(["sair"]), output_fn=outputs.append)
 
-    assert outputs[0] == INTRO_TEXT
+    assert outputs[0] == f"{INTRO_TEXT}\n"
+
+
+def test_run_game_output_messages_end_with_blank_line_for_readability():
+    state = GameState(current_room_id="foyer")
+    rooms = make_rooms()
+    outputs: list[str] = []
+
+    run_game(
+        state,
+        rooms,
+        input_fn=make_input(["examinar", "sair"]),
+        output_fn=outputs.append,
+    )
+
+    assert all(message.endswith("\n") for message in outputs)
 
 
 def test_run_game_prints_starting_room_description_before_reading_input():
@@ -287,7 +325,7 @@ def test_run_game_uses_narrate_fn_to_rewrite_output_messages():
         narrate_fn=fake_narrate,
     )
 
-    assert outputs[0] == INTRO_TEXT
+    assert outputs[0] == f"{INTRO_TEXT}\n"
     assert all(message.startswith("[NARRADO]") for message in outputs[1:])
 
 

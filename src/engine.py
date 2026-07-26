@@ -13,6 +13,18 @@ class CommandResult:
 
 DEFAULT_ACCUSATION_THRESHOLD = 10
 
+COMMANDS_HELP_TEXT = (
+    "Comandos disponíveis:\n"
+    "  ir [direção]       - move para outra sala (ex: ir norte)\n"
+    "  examinar [item]    - observa a sala atual ou um item específico\n"
+    "  pegar [item]       - guarda um item no seu bolso\n"
+    "  inventario         - lista o que você carrega\n"
+    "  status             - mostra tempo restante, sanidade e energia\n"
+    "  acusar [suspeito]  - encerra o caso apontando um culpado\n"
+    "  ajuda              - mostra esta lista de comandos novamente\n"
+    "  sair               - encerra o jogo"
+)
+
 INTRO_TEXT = (
     "O Eclipse de Prata\n"
     "\n"
@@ -23,14 +35,7 @@ INTRO_TEXT = (
     "As portas do teatro serão reabertas ao amanhecer. Você tem até lá para reunir "
     "provas e apontar um culpado.\n"
     "\n"
-    "Comandos disponíveis:\n"
-    "  ir [direção]       - move para outra sala (ex: ir norte)\n"
-    "  examinar [item]    - observa a sala atual ou um item específico\n"
-    "  pegar [item]       - guarda um item no seu bolso\n"
-    "  inventario         - lista o que você carrega\n"
-    "  status             - mostra tempo restante, sanidade e energia\n"
-    "  acusar [suspeito]  - encerra o caso apontando um culpado\n"
-    "  sair               - encerra o jogo"
+    f"{COMMANDS_HELP_TEXT}"
 )
 
 
@@ -73,6 +78,8 @@ def process_command(
         return _handle_inventario(state)
     if verb == "status":
         return _handle_status(state)
+    if verb == "ajuda":
+        return CommandResult(message=COMMANDS_HELP_TEXT)
     if verb == "acusar":
         return _handle_acusar(argument, state, rooms, accusation_threshold)
     if verb == "sair":
@@ -187,19 +194,22 @@ def run_game(
     def present(result: CommandResult) -> str:
         return narrate_fn(result) if narrate_fn else result.message
 
-    output_fn(INTRO_TEXT)
+    def emit(message: str) -> None:
+        output_fn(f"{message}\n")
+
+    emit(INTRO_TEXT)
 
     state.visited_rooms.add(state.current_room_id)
     starting_room = rooms[state.current_room_id]
     intro = CommandResult(message=f"{starting_room.name}\n{_describe_room(starting_room)}")
-    output_fn(present(intro))
+    emit(present(intro))
 
     while state.time_left_minutes > 0:
         raw_input = input_fn(_build_prompt(state, rooms))
         command = interpret_fn(raw_input) if interpret_fn else raw_input
         result = process_command(command, state, rooms, accusation_threshold)
-        output_fn(present(result))
+        emit(present(result))
         if result.should_quit:
             return
 
-    output_fn(present(CommandResult(message="O tempo acabou. Sua investigação chega ao fim...")))
+    emit(present(CommandResult(message="O tempo acabou. Sua investigação chega ao fim...")))
