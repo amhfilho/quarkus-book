@@ -1,0 +1,3 @@
+
+- Os verbos de ação "ir" e "examinar" estão bem strict, como comandos. Isto é bem comum nestes jogos de adventure, porém poderíamos criar um vocabulário um pouco mais flexível. Ex: ir = andar = correr = vou = ando = corro. Qual é a sua opinião sobre isso? Ficaria algo muito complexo?
+- As informações de cada Room, como a descrição do que o jogador vêe, onde ficariam? Pois quando entra no Room ele escreve "Um camarim modesto, com um espelho rachado e frascos de perfume quebrados", mas em seguida ao examinar os frascos de perfume poderia vir algo como: "Você sente um odor de podre muito forte, o que te assusta"
